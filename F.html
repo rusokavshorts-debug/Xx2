@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F-Link</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            /* Animated Red-Orange Gradient Background */
+            background: linear-gradient(-45deg, #ff416c, #ff4b2b, #f5af19, #f12711);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #ffffff;
+            overflow: hidden; /* Prevent scrollbars from decorative elements */
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Decorative Liquid Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 0;
+            animation: float 10s infinite ease-in-out alternate;
+        }
+        .orb-1 {
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.4);
+            top: -10%;
+            left: -10%;
+        }
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 200, 0, 0.3);
+            bottom: -20%;
+            right: -10%;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 50px) scale(1.1); }
+        }
+
+        /* Liquid Glass Container */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        /* Glass Buttons */
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .glass-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+        }
+        .glass-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Primary Call-to-Action Button (Pulse) */
+        .glass-btn-primary {
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            animation: pulse-glow 2s infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 15px rgba(255, 255, 255, 0.2); }
+            50% { box-shadow: 0 0 25px rgba(255, 255, 255, 0.5); }
+            100% { box-shadow: 0 0 15px rgba(255, 255, 255, 0.2); }
+        }
+
+        /* Glass Inputs (Date picker) */
+        .glass-input {
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            color-scheme: dark; /* Makes the calendar icon white in modern browsers */
+            transition: all 0.3s ease;
+        }
+        .glass-input:focus {
+            outline: none;
+            background: rgba(0, 0, 0, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Transition wrapper for smooth state changes */
+        #content-wrapper {
+            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+        }
+        
+        /* Timer tick animation */
+        @keyframes tick {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .tick-anim {
+            animation: tick 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center relative w-full">
+
+    <!-- Decorative Elements -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- Main Container -->
+    <div class="glass-panel w-full max-w-md mx-4 p-8 rounded-2xl flex flex-col items-center justify-center min-h-[350px]">
+        
+        <!-- Logo / Title -->
+        <h1 class="text-4xl font-bold tracking-wider mb-8 drop-shadow-md bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
+            F-Link
+        </h1>
+
+        <!-- Dynamic Content Area -->
+        <div id="content-wrapper" class="w-full text-center flex flex-col items-center justify-center flex-grow">
+            <!-- Content will be injected via JS -->
+        </div>
+
+    </div>
+
+    <script>
+        // Constants
+        const REDIRECT_URL = 'https://psytests.org/arc/aq-run.html';
+        const contentWrapper = document.getElementById('content-wrapper');
+
+        /**
+         * Smoothly transitions the content inside the glass panel
+         */
+        async function transitionTo(renderFunction) {
+            // Fade out
+            contentWrapper.style.opacity = '0';
+            contentWrapper.style.transform = 'translateY(10px)';
+            
+            await new Promise(resolve => setTimeout(resolve, 400));
+            
+            // Render new content
+            renderFunction();
+            
+            // Fade in
+            contentWrapper.style.opacity = '1';
+            contentWrapper.style.transform = 'translateY(0)';
+        }
+
+        /**
+         * Generic timer runner
+         */
+        function runTimer(seconds, elementId, callback) {
+            let timeLeft = seconds;
+            const element = document.getElementById(elementId);
+            
+            if (!element) return;
+            
+            element.innerText = timeLeft;
+            
+            const interval = setInterval(() => {
+                timeLeft--;
+                
+                if (element) {
+                    element.innerText = timeLeft;
+                    // Trigger CSS animation by re-adding the class
+                    element.classList.remove('tick-anim');
+                    void element.offsetWidth; // trigger reflow
+                    element.classList.add('tick-anim');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    callback();
+                }
+            }, 1000);
+        }
+
+        // --- Application States ---
+
+        function renderState1() {
+            contentWrapper.innerHTML = `
+                <h2 class="text-xl font-medium mb-2 opacity-90">Подготовка ссылки...</h2>
+                <p class="text-sm opacity-70 mb-6">Пожалуйста, подождите немного</p>
+                <div id="timer1" class="text-6xl font-light tabular-nums drop-shadow-md">15</div>
+            `;
+            runTimer(15, 'timer1', () => transitionTo(renderState2));
+        }
+
+        function renderState2() {
+            contentWrapper.innerHTML = `
+                <h2 class="text-xl font-medium mb-6 opacity-90">Подтвердите ваш возраст</h2>
+                <div class="flex flex-col w-full max-w-[250px] space-y-4">
+                    <input type="date" id="dob-input" class="glass-input px-4 py-3 rounded-xl text-center text-lg w-full" required>
+                    <button id="dob-btn" class="glass-btn px-6 py-3 rounded-xl font-medium text-lg w-full tracking-wide">Подтвердить</button>
+                    <p id="dob-error" class="text-red-200 text-sm hidden mt-1">Пожалуйста, выберите дату</p>
+                </div>
+            `;
+
+            const dobBtn = document.getElementById('dob-btn');
+            const dobInput = document.getElementById('dob-input');
+            const dobError = document.getElementById('dob-error');
+
+            dobBtn.addEventListener('click', () => {
+                if (dobInput.value) {
+                    dobError.classList.add('hidden');
+                    transitionTo(renderState3);
+                } else {
+                    dobError.classList.remove('hidden');
+                    // Add slight shake effect to input
+                    dobInput.style.transform = 'translateX(5px)';
+                    setTimeout(() => dobInput.style.transform = 'translateX(-5px)', 100);
+                    setTimeout(() => dobInput.style.transform = 'translateX(0)', 200);
+                }
+            });
+        }
+
+        function renderState3() {
+            contentWrapper.innerHTML = `
+                <h2 class="text-xl font-medium mb-2 opacity-90">Проверка данных...</h2>
+                <p class="text-sm opacity-70 mb-6">Создаем безопасный переход</p>
+                <div id="timer2" class="text-6xl font-light tabular-nums drop-shadow-md">5</div>
+            `;
+            runTimer(5, 'timer2', () => transitionTo(renderState4));
+        }
+
+        function renderState4() {
+            contentWrapper.innerHTML = `
+                <h2 class="text-2xl font-medium mb-6 opacity-90">Ссылка готова!</h2>
+                <button id="go-btn" class="glass-btn glass-btn-primary px-8 py-4 rounded-xl font-medium text-lg w-full max-w-[250px] tracking-wide">
+                    Перейти по ссылке
+                </button>
+            `;
+
+            document.getElementById('go-btn').addEventListener('click', () => {
+                transitionTo(renderState5);
+            });
+        }
+
+        function renderState5() {
+            contentWrapper.innerHTML = `
+                <h2 class="text-xl font-medium mb-2 opacity-90">Перенаправление...</h2>
+                <p class="text-sm opacity-70 mb-6">Вы будете перемещены через</p>
+                <div id="timer3" class="text-6xl font-light tabular-nums drop-shadow-md">3</div>
+            `;
+            runTimer(3, 'timer3', () => {
+                // Final Redirect
+                window.location.href = REDIRECT_URL;
+            });
+        }
+
+        // Initialize App
+        window.onload = () => {
+            renderState1();
+        };
+    </script>
+</body>
+  </html>
